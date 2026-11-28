@@ -1,5 +1,5 @@
 # Releases our forgejo-mcp image to Zot on a version tag (bcc/README.md). Only gerry may create tags *.*.* on
-# github/forgejo-mcp (Forgejo tag protection, app-def.talos: manifests/forgejo/github-sync.yaml). The image is
+# black-cat-company/forgejo-mcp (Forgejo tag protection, app-def.talos: manifests/forgejo/github-sync.yaml). The image is
 # zot.zot.svc/forgejo-mcp/forgejo-mcp:<tag>; Zot lets the user forgejo-mcp push only under forgejo-mcp/ and never
 # overwrite a tag. The digest goes in the release on Forgejo; gerry pins it in app-def.talos.
 name: release

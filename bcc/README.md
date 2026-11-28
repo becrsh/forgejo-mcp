@@ -7,7 +7,7 @@ agent's own Forgejo token to each request and allows only that agent's tools (ap
 
 ## Release
 
-Copied to Forgejo as `github/forgejo-mcp`. A tag like `3.5.0-bcc.1` (upstream's version, then `-bcc.N`), which only
+Copied to Forgejo as `black-cat-company/forgejo-mcp`. A tag like `3.5.0-bcc.1` (upstream's version, then `-bcc.N`), which only
 gerry may create there, runs `.forgejo/workflows/release.yaml`: it checks the code (`go mod verify`, `go vet`, the
 tests, `govulncheck`), builds `bcc/build-image.sh` and pushes `zot.zot.svc/forgejo-mcp/forgejo-mcp:<tag>`. The release
 on Forgejo names the digest; pin it in app-def.talos.
