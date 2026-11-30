@@ -2,7 +2,9 @@
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
     "extends": [
         "config:best-practices",
-        "mergeConfidence:all-badges"
+        "mergeConfidence:all-badges",
+        "group:allNonMajor",
+        "schedule:weekly"
     ],
     "enabled": true,
     "automerge": false,
@@ -63,7 +65,8 @@
     ],
     "description": [
         "rebaseWhen is deliberately NOT ':rebaseStalePrs'. main advances several times a day from its own digest automerges, so rebase-on-stale force-pushed every open PR roughly hourly, and each new head SHA re-fired both PaC PipelineRuns. PR #359 burned 26 green runs over 10 days that way without a single line changing. Rebase only when a PR genuinely cannot merge.",
-        "No automerge (black-cat-company, 2026-11-29): Renovate runs as its own bot user on our Forgejo, and every PR into main waits for a person of the team reviewers, as any other change does."
+        "No automerge (black-cat-company, 2026-11-29): Renovate runs as its own bot user on our Forgejo, and every PR into main waits for a person of the team reviewers, as any other change does.",
+        "Grouped (black-cat-company, 2026-11-30): all minor, patch and digest updates come in one PR a week (group:allNonMajor, schedule:weekly), so one review covers them. Majors still come one PR each, and buildah stays out of the group (its rule below)."
     ],
     "rebaseWhen": "conflicted",
     "packageRules": [
@@ -91,7 +94,7 @@
             ]
         },
         {
-            "description": "buildah builds and pushes every release image, and PR CI never runs it: a bad buildah only shows up when a tag is cut. 1.43.5 -> 1.46.1 was a minor bump and broke the v3.5.0 image build, so no buildah update is automerged, not even a digest. A human cuts a test release or runs the image tasks first.",
+            "description": "buildah builds and pushes every release image, and PR CI never runs it: a bad buildah only shows up when a tag is cut. 1.43.5 -> 1.46.1 was a minor bump and broke the v3.5.0 image build, so no buildah update is automerged, not even a digest. A human cuts a test release or runs the image tasks first. It stays out of the weekly group too (groupName null), so it never rides along with other updates.",
             "matchPackageNames": [
                 "quay.io/buildah/stable"
             ],
@@ -99,7 +102,8 @@
             "labels": [
                 "Kind/Enhancement",
                 "release-tools/tool-bump"
-            ]
+            ],
+            "groupName": null
         }
     ]
 }
