@@ -1,0 +1,11 @@
+# Ours, not upstream's (bcc/README.md); read by the security workflow's `trivy fs .` from the repo root. Issue #24.
+#
+# Both are in image/release-tools/npm/package-lock.json, the only npm lockfile in the repo: upstream's release-tools
+# image, the toolchain of their Tekton release pipeline (@fission-ai/openspec, @anthropic-ai/mcpb). We neither build
+# nor run it: our image is the Go binary on distroless (bcc/build-image.sh), with no npm in it. Upstream hasn't bumped
+# them (GitHub mirror 454543c, 2026-12-01). Drop these when upstream does, or at the expiry date, whichever comes first.
+
+# cross-spawn 7.0.6 (via @fission-ai/openspec): command injection on Windows only, fixed in 7.1.0
+CVE-2026-137199 exp:2027-03-01
+# tmp 0.0.33 (via @anthropic-ai/mcpb > @inquirer/prompts 6 > external-editor): path traversal via prefix/postfix, fixed in 0.2.6
+CVE-2026-44705 exp:2027-03-01
