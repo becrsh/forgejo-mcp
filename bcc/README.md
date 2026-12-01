@@ -16,6 +16,14 @@ We build our own image rather than upstream's: its registry (git.b4mad.industrie
 installs unpinned packages, and its runtime image has a shell and a package manager. Ours is a static binary on
 `distroless/static:nonroot`.
 
+## Checks
+
+Every PR runs the factory's `ci`, `acceptance` and `security` (factory/shared-workflows `v1`, thin wrappers in
+`.forgejo/workflows/`). They call the script contract in `scripts/`: `run-unittest.sh`, `run-acceptancetest.sh` and
+`build-image.sh`, three shims to ours in `bcc/ci/` and `bcc/build-image.sh`, the only files we add outside `bcc/` and
+`.forgejo/`. The unit tests are upstream's (`go test -short`, as before a release); we have no acceptance tests of our
+own, so that report is empty. The release stays ours, on a tag (above).
+
 ## Updating from upstream
 
 Sync the fork on GitHub, then read what changed before you tag: the review of 2026-11-23 (commit `07f9252`) covered

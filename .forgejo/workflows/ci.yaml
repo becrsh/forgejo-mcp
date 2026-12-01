@@ -1,0 +1,12 @@
+# Our checks, as thin wrappers around the factory's reusable workflows in factory/shared-workflows, pinned to the v1 tag
+# (factory/repo-template). The repo's own part is the script contract: scripts/run-unittest.sh, run-acceptancetest.sh
+# and build-image.sh, shims to ours in bcc/ (bcc/README.md). The release stays ours, on a version tag (release.yaml):
+# the shared one versions by PR titles, ours by upstream's version with -bcc.N.
+name: ci
+
+on:
+  pull_request:
+
+jobs:
+  ci:
+    uses: factory/shared-workflows/.forgejo/workflows/ci.yaml@v1

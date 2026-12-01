@@ -1,0 +1,12 @@
+# The acceptance check, as a thin wrapper around the factory's reusable workflow. We have no acceptance tests of our own
+# (bcc/ci/run-acceptancetest.sh says why): it reports an empty run, so the check can be required.
+name: acceptance
+
+on:
+  pull_request:
+
+jobs:
+  acceptance:
+    uses: factory/shared-workflows/.forgejo/workflows/acceptance.yaml@v1
+    with:
+      ci-services: ''

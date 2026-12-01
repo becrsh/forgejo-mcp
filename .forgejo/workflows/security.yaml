@@ -1,0 +1,13 @@
+# The security scans, as a thin wrapper around the factory's reusable workflow: Trivy, Gitleaks and Opengrep over the
+# whole repo, govulncheck (go.mod is at the root), and the image's base from scripts/build-image.sh. workflow_dispatch so
+# the coder can run them on its branch before it opens a PR (run_workflow, app-def.talos ADR 0009); no publishing
+# workflow gets that trigger (risk 3).
+name: security
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  security:
+    uses: factory/shared-workflows/.forgejo/workflows/security.yaml@v1
