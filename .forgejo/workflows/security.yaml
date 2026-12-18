@@ -10,4 +10,4 @@ on:
 
 jobs:
   security:
-    uses: factory/shared-workflows/.forgejo/workflows/security.yaml@v1
+    uses: black-cat-company/shared-workflows/.forgejo/workflows/security.yaml@v1
