@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lestrrat-go/jwx/v3/jwa"
-	"github.com/lestrrat-go/jwx/v3/jwk"
-	"github.com/lestrrat-go/jwx/v3/jws"
+	"github.com/lestrrat-go/jwx/v4/jwa"
+	"github.com/lestrrat-go/jwx/v4/jwk"
+	"github.com/lestrrat-go/jwx/v4/jws"
 )
 
 const (
@@ -69,7 +69,7 @@ func newTestProvider(t *testing.T) *testProvider {
 		}
 		set := jwk.NewSet()
 		for kid, signer := range p.keys {
-			pub, err := jwk.Import(signer.Public())
+			pub, err := jwk.Import[jwk.Key](signer.Public())
 			if err != nil {
 				t.Errorf("import key: %v", err)
 				return

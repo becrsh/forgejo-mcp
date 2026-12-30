@@ -3,9 +3,9 @@
 # don't install. On a developer's machine the installed ones are used. On the in-cluster runner (no root, HTTPS out)
 # each is a release binary checked against its sha256, unpacked in the job's temp dir. The same pins as
 # .forgejo/workflows/release.yaml.
-GO_VERSION=go1.27.4
-# sha256 of go1.27.4.linux-amd64.tar.gz, from https://go.dev/dl/?mode=json
-GO_SHA256=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
+GO_VERSION=go1.27.5
+# sha256 of go1.27.5.linux-amd64.tar.gz, from https://go.dev/dl/?mode=json
+GO_SHA256=174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
 CRANE_VERSION=v0.22.1
 # sha256 of go-containerregistry_Linux_x86_64.tar.gz, from the release's checksums.txt
 CRANE_SHA256=0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0

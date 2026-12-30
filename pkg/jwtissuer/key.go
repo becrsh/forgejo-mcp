@@ -22,8 +22,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/lestrrat-go/jwx/v3/jwa"
-	"github.com/lestrrat-go/jwx/v3/jwk"
+	"github.com/lestrrat-go/jwx/v4/jwa"
+	"github.com/lestrrat-go/jwx/v4/jwk"
 )
 
 // minRSABits is the smallest RSA modulus accepted. Forgejo itself would verify
@@ -156,7 +156,7 @@ func newKey(raw any) (*Key, error) {
 		return nil, err
 	}
 
-	pub, err := jwk.Import(public)
+	pub, err := jwk.Import[jwk.Key](public)
 	if err != nil {
 		return nil, fmt.Errorf("cannot convert public key: %w", err)
 	}
@@ -175,7 +175,7 @@ func newKey(raw any) (*Key, error) {
 	}
 
 	if private != nil {
-		signer, err := jwk.Import(private)
+		signer, err := jwk.Import[jwk.Key](private)
 		if err != nil {
 			return nil, fmt.Errorf("cannot convert private key: %w", err)
 		}

@@ -8,10 +8,13 @@ on:
   push:
     tags: ['*.*.*']
 
+# The run's OIDC token (ACTIONS_ID_TOKEN_REQUEST_*), for Zot
+enable-openid-connect: true
+
 env:
-  GO_VERSION: go1.27.4
-  # sha256 of go1.27.4.linux-amd64.tar.gz, from https://go.dev/dl/?mode=json
-  GO_SHA256: 7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
+  GO_VERSION: go1.27.5
+  # sha256 of go1.27.5.linux-amd64.tar.gz, from https://go.dev/dl/?mode=json
+  GO_SHA256: 174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
   CRANE_VERSION: v0.22.1
   # sha256 of go-containerregistry_Linux_x86_64.tar.gz, from the release's checksums.txt
   CRANE_SHA256: 0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0
@@ -57,12 +60,17 @@ jobs:
           go vet ./...
           go test -short ./...
           go run "golang.org/x/vuln/cmd/govulncheck@$GOVULNCHECK_VERSION" ./...
+      - name: Sign in to Zot with the run's OIDC token
+        run: |
+          # node, not jq: the runner's image (node:22-bookworm) has no jq. Zot takes the token as the password, only
+          # from this workflow on a protected tag
+          curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=zot" |
+            node -e 'let s = ""; process.stdin.on("data", d => s += d).on("end", () => console.log(JSON.parse(s).value))' |
+            crane auth login "$REGISTRY" -u release --password-stdin
       - name: Build and push
-        env:
-          ZOT_PASSWORD: ${{ secrets.ZOT_PASSWORD }}
         run: |
           image="$REGISTRY/forgejo-mcp/forgejo-mcp:$GITHUB_REF_NAME"
-          crane auth login "$REGISTRY" -u forgejo-mcp --password-stdin <<<"$ZOT_PASSWORD"
           # The trust bundle in the runner (SSL_CERT_FILE) holds bcc-ca, which signed zot.zot.svc's certificate
           VERSION="$GITHUB_REF_NAME" bcc/build-image.sh "$image"
           digest=$(crane digest "$image")

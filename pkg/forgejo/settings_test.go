@@ -11,7 +11,7 @@ import (
 
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/pkg/flag"
 
-	forgejo_sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v3"
+	forgejo_sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v4"
 )
 
 // TestMaxResponseItems_CachesAcrossCalls asserts that a second call for the

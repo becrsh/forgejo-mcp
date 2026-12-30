@@ -13,7 +13,7 @@ import (
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/pkg/flag"
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/pkg/forgejo"
 
-	forgejo_sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v3"
+	forgejo_sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v4"
 )
 
 // setupSDKClientFor points both the SDK client and the raw-HTTP helper at srv.

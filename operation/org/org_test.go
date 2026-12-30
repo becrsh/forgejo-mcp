@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	forgejo_sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v3"
+	forgejo_sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v4"
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/pkg/forgejo"
 	"github.com/mark3labs/mcp-go/mcp"
 )

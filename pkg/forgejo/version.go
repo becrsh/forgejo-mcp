@@ -5,6 +5,7 @@ package forgejo
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -12,8 +13,12 @@ import (
 	"strings"
 	"sync/atomic"
 
-	sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v3"
+	sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v4"
 )
+
+// ErrSignInRequired means Forgejo refuses to tell its version without a
+// credential, as it does with REQUIRE_SIGNIN_VIEW.
+var ErrSignInRequired = errors.New("Forgejo requires sign-in to read its version")
 
 // maxVersionBody bounds the /version response read at startup.
 const maxVersionBody = 64 << 10
@@ -43,6 +48,8 @@ func clientOptions(opts ...sdk.ClientOption) []sdk.ClientOption {
 // ProbeServerVersion asks the configured Forgejo instance for its version
 // without sending any credential. /api/v1/version needs none, and in
 // resource-server mode there is no credential to send before a caller arrives.
+// It returns an error wrapping ErrSignInRequired when the instance answers 401
+// or 403.
 func ProbeServerVersion(ctx context.Context) (string, error) {
 	u, err := resolveURL("/version")
 	if err != nil {
@@ -60,6 +67,9 @@ func ProbeServerVersion(ctx context.Context) (string, error) {
 		return "", fmt.Errorf("GET %s: %w", u, err)
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden {
+		return "", fmt.Errorf("GET %s: status %s: %w", u, resp.Status, ErrSignInRequired)
+	}
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("GET %s: status %s", u, resp.Status)
 	}

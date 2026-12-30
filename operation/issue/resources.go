@@ -5,12 +5,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"strconv"
+	"time"
 
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/operation/resource"
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/pkg/forgejo"
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/pkg/log"
 
-	forgejo_sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v3"
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
 )
@@ -175,9 +175,7 @@ func issueResourceHandler(ctx context.Context, req mcp.ReadResourceRequest) ([]m
 	// Forgejo's server default page size equals EmbeddedListCap (30), so
 	// leaving PageSize at zero silently caps responses at the cap and the
 	// >cap check in Bounded never fires.
-	comments, _, _ := client.ListIssueComments(params.Owner, params.Repo, params.Index, forgejo_sdk.ListIssueCommentOptions{
-		ListOptions: forgejo_sdk.ListOptions{PageSize: resource.EmbeddedListCap + 1},
-	})
+	comments, _, _ := forgejo.ListIssueComments(ctx, params.Owner, params.Repo, params.Index, 1, resource.EmbeddedListCap+1, time.Time{}, time.Time{})
 
 	items := make([]string, len(comments))
 	refs := make([]commentRef, len(comments))

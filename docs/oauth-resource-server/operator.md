@@ -72,7 +72,7 @@ forgejo-mcp refuses to start, before it binds a socket, when:
 - the host of `--resource` or `--forgejo-jwt-issuer` is not in `--allowed-hosts`;
 - the path of `--resource` is not `/mcp`;
 - the key cannot be used;
-- Forgejo is older than 16.0;
+- Forgejo is older than 16.0 (not checked when Forgejo requires sign-in to read its version, `REQUIRE_SIGNIN_VIEW`; the log then has a warning);
 - the provider's metadata is unreachable, names another issuer or names no key set.
 
 The message names the setting to fix.

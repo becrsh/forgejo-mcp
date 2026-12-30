@@ -13,9 +13,10 @@ import (
 	"testing"
 
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/operation/resource"
+	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/pkg/flag"
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/pkg/forgejo"
 
-	forgejo_sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v3"
+	forgejo_sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v4"
 	"github.com/mark3labs/mcp-go/mcp"
 )
 
@@ -104,6 +105,7 @@ func setupPaginatingServer(t *testing.T, h *paginatingHandler) *httptest.Server 
 	if err != nil {
 		t.Fatalf("creating test client: %v", err)
 	}
+	flag.URL = srv.URL
 	forgejo.SetClientForTesting(client)
 	return srv
 }
@@ -133,6 +135,7 @@ func setupListMockServer(t *testing.T, h *listRoutingHandler) *httptest.Server {
 	if err != nil {
 		t.Fatalf("creating test client: %v", err)
 	}
+	flag.URL = srv.URL
 	forgejo.SetClientForTesting(client)
 	return srv
 }
@@ -481,6 +484,7 @@ func TestRepoIssuesResource_TruncationWithoutTotalHeader(t *testing.T) {
 	if err != nil {
 		t.Fatalf("creating test client: %v", err)
 	}
+	flag.URL = srv.URL
 	forgejo.SetClientForTesting(client)
 
 	contents, err := repoIssuesResourceHandler(context.Background(), readReq("forgejo://repo/o/r/issues?limit=2"))
@@ -623,6 +627,7 @@ func setupBoundsIgnoringServer(t *testing.T, total int) {
 	if err != nil {
 		t.Fatalf("creating test client: %v", err)
 	}
+	flag.URL = srv.URL
 	forgejo.SetClientForTesting(client)
 }
 

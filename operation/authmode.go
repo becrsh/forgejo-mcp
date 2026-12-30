@@ -145,6 +145,37 @@ func httpsOrLoopbackURL(name, raw string) (*url.URL, error) {
 	}
 }
 
+// checkForgejoVersion refuses a Forgejo without Authorized Integrations and
+// records the version for the SDK clients.
+//
+// A Forgejo that requires sign-in (REQUIRE_SIGNIN_VIEW) does not tell its
+// version without a credential, and this mode has none at startup. The check is
+// then skipped with a warning and "unknown" is returned: each client reads the
+// version with its caller's token instead. That grants nothing on an older
+// Forgejo, which has no integration to accept the token.
+func checkForgejoVersion(ctx context.Context) (string, error) {
+	version, err := forgejo.ProbeServerVersion(ctx)
+	if errors.Is(err, forgejo.ErrSignInRequired) {
+		log.Warn("Forgejo requires sign-in to read its version, so it is not checked; resource-server mode needs 16.0 or newer",
+			log.SanitizedURLField("url", flag.URL),
+		)
+		return "unknown", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("refusing to start: cannot read the Forgejo version: %w", err)
+	}
+	major, err := forgejo.MajorVersion(version)
+	if err != nil {
+		return "", fmt.Errorf("refusing to start: %w", err)
+	}
+	if major < minForgejoMajorForResourceServer {
+		return "", fmt.Errorf("refusing to start: -auth-mode resource-server requires Forgejo %d.0 or newer, but %s reports %s",
+			minForgejoMajorForResourceServer, log.SanitizeURL(flag.URL), version)
+	}
+	forgejo.SetServerVersion(version)
+	return version, nil
+}
+
 // resourceServer holds everything resource-server mode needs at request time.
 type resourceServer struct {
 	issuer        *jwtissuer.Issuer
@@ -176,19 +207,10 @@ func prepareResourceServer(ctx context.Context) (*resourceServer, error) {
 		return nil, fmt.Errorf("refusing to start: -forgejo-jwt-issuer: %w", err)
 	}
 
-	version, err := forgejo.ProbeServerVersion(ctx)
+	version, err := checkForgejoVersion(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("refusing to start: cannot read the Forgejo version: %w", err)
+		return nil, err
 	}
-	major, err := forgejo.MajorVersion(version)
-	if err != nil {
-		return nil, fmt.Errorf("refusing to start: %w", err)
-	}
-	if major < minForgejoMajorForResourceServer {
-		return nil, fmt.Errorf("refusing to start: -auth-mode resource-server requires Forgejo %d.0 or newer, but %s reports %s",
-			minForgejoMajorForResourceServer, log.SanitizeURL(flag.URL), version)
-	}
-	forgejo.SetServerVersion(version)
 
 	metadata, err := oauthrs.DiscoverProvider(ctx, nil, flag.AuthorizationServer)
 	if err != nil {

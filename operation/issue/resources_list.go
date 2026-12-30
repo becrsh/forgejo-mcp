@@ -10,11 +10,12 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"time"
 
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/operation/resource"
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/pkg/forgejo"
 
-	forgejo_sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v3"
+	forgejo_sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v4"
 	"github.com/mark3labs/mcp-go/mcp"
 )
 
@@ -299,23 +300,13 @@ func issueCommentsResourceHandler(ctx context.Context, req mcp.ReadResourceReque
 
 	page, limit := pageLimit(req)
 
-	client, err := forgejo.Client(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("forgejo client: %w", err)
-	}
-
 	// PageSize == limit, for the paging reason spelled out in
 	// repoIssuesResourceHandler above.
 	//
 	// PR comments use the same issue-comment API, exactly as the single-comment
 	// resource does — the index is the shared issue/PR index.
-	rawComments, resp, err := client.ListIssueComments(p.Owner, p.Repo, p.Index, forgejo_sdk.ListIssueCommentOptions{
-		ListOptions: forgejo_sdk.ListOptions{Page: page, PageSize: limit},
-	})
+	rawComments, header, err := forgejo.ListIssueComments(ctx, p.Owner, p.Repo, p.Index, page, limit, time.Time{}, time.Time{})
 	if err != nil {
-		if resp != nil {
-			return nil, resource.MapForgejoError(uri, resource.WithStatus(resp.StatusCode, err))
-		}
 		return nil, resource.MapForgejoError(uri, err)
 	}
 
@@ -346,7 +337,7 @@ func issueCommentsResourceHandler(ctx context.Context, req mcp.ReadResourceReque
 	// the offset. On page 1 the offset is 0 and the slice is a no-op either way.
 	window := rawComments
 	offset := 0
-	total := totalCount(resp)
+	total := headerTotalCount(header)
 	serverIgnoredBounds := len(rawComments) > limit || (total > 0 && len(rawComments) == total)
 	if serverIgnoredBounds {
 		offset = min((page-1)*limit, len(rawComments))
@@ -364,7 +355,7 @@ func issueCommentsResourceHandler(ctx context.Context, req mcp.ReadResourceReque
 		if offset+len(window) < len(rawComments) {
 			bounded = bounded.WithMoreRemaining(len(rawComments))
 		}
-	case hasMore(resp):
+	case headerHasMore(header):
 		bounded = bounded.WithMoreRemaining(total)
 	}
 

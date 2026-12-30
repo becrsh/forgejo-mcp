@@ -1,7 +1,7 @@
 package forgejo
 
 import (
-	forgejo_sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v3"
+	forgejo_sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v4"
 )
 
 // SetClientForTesting overrides the singleton client for testing purposes.

@@ -5,6 +5,7 @@ package forgejo
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"sync/atomic"
@@ -69,6 +70,21 @@ func TestProbeServerVersionRefusesAnErrorStatus(t *testing.T) {
 	newVersionServer(t, "16.0.3", http.StatusBadGateway)
 	if _, err := ProbeServerVersion(context.Background()); err == nil {
 		t.Fatal("ProbeServerVersion accepted a 502")
+	}
+}
+
+func TestProbeServerVersionReportsRequiredSignIn(t *testing.T) {
+	for status, want := range map[int]bool{
+		http.StatusUnauthorized:        true,
+		http.StatusForbidden:           true,
+		http.StatusNotFound:            false,
+		http.StatusInternalServerError: false,
+	} {
+		newVersionServer(t, "16.0.3", status)
+		_, err := ProbeServerVersion(context.Background())
+		if err == nil || errors.Is(err, ErrSignInRequired) != want {
+			t.Errorf("status %d: err = %v, want ErrSignInRequired = %v", status, err, want)
+		}
 	}
 }
 

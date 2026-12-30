@@ -16,9 +16,9 @@ import (
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/pkg/flag"
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/pkg/forgejo"
 
-	"github.com/lestrrat-go/jwx/v3/jwa"
-	"github.com/lestrrat-go/jwx/v3/jwk"
-	"github.com/lestrrat-go/jwx/v3/jwt"
+	"github.com/lestrrat-go/jwx/v4/jwa"
+	"github.com/lestrrat-go/jwx/v4/jwk"
+	"github.com/lestrrat-go/jwx/v4/jwt"
 	"go.uber.org/zap"
 )
 
@@ -145,7 +145,7 @@ func (e *rsEnv) accessToken(t *testing.T, mutate func(map[string]any)) string {
 	if mutate != nil {
 		mutate(claims)
 	}
-	key, err := jwk.Import(e.fixture.providerKey)
+	key, err := jwk.Import[jwk.Key](e.fixture.providerKey)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -305,7 +305,7 @@ func TestTheMCPEndpointChallengesUniformly(t *testing.T) {
 
 	expired := env.accessToken(t, func(c map[string]any) { c["exp"] = time.Now().Add(-time.Hour).Unix() })
 	otherKey := mustP256(t)
-	forged, err := jwk.Import(otherKey)
+	forged, err := jwk.Import[jwk.Key](otherKey)
 	if err != nil {
 		t.Fatal(err)
 	}

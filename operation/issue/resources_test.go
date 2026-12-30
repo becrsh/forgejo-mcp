@@ -12,9 +12,10 @@ import (
 	"time"
 
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/operation/resource"
+	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/pkg/flag"
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/pkg/forgejo"
 
-	forgejo_sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v3"
+	forgejo_sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v4"
 	"github.com/mark3labs/mcp-go/mcp"
 )
 
@@ -60,6 +61,7 @@ func setupIssueMockServer(t *testing.T, h *issueRoutingHandler) *httptest.Server
 	if err != nil {
 		t.Fatalf("creating test client: %v", err)
 	}
+	flag.URL = srv.URL
 	forgejo.SetClientForTesting(client)
 	return srv
 }

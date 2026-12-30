@@ -15,10 +15,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lestrrat-go/jwx/v3/jwa"
-	"github.com/lestrrat-go/jwx/v3/jwk"
-	"github.com/lestrrat-go/jwx/v3/jws"
-	"github.com/lestrrat-go/jwx/v3/jwt"
+	"github.com/lestrrat-go/jwx/v4/jwa"
+	"github.com/lestrrat-go/jwx/v4/jwk"
+	"github.com/lestrrat-go/jwx/v4/jws"
+	"github.com/lestrrat-go/jwx/v4/jwt"
 )
 
 var (
@@ -202,8 +202,8 @@ func keyAllows(key jwk.Key, alg jwa.SignatureAlgorithm) error {
 	if own, ok := key.Algorithm(); ok && own.String() != name {
 		return fmt.Errorf("is for %s, but the token declares %s", own.String(), name)
 	}
-	var raw any
-	if err := jwk.Export(key, &raw); err != nil {
+	raw, err := jwk.Export[any](key)
+	if err != nil {
 		return fmt.Errorf("cannot use key: %w", err)
 	}
 	switch k := raw.(type) {

@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lestrrat-go/jwx/v3/jwa"
+	"github.com/lestrrat-go/jwx/v4/jwa"
 )
 
 // Spec oauth-resource-server, scenario "Burst of unknown key IDs".

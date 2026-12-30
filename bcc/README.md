@@ -3,7 +3,11 @@
 This fork of [goern/forgejo-mcp](https://github.com/goern/forgejo-mcp) is the Forgejo MCP server of The Black Cat
 Company's agents. It runs in the homelab cluster behind the agentgateway, which authenticates each agent, adds that
 agent's own Forgejo token to each request and allows only that agent's tools (app-def.talos:
-`manifests/forgejo-mcp`). Everything outside `bcc/` and `.forgejo/` is upstream's, unchanged.
+`manifests/forgejo-mcp`). A second instance serves people, who log in through Keycloak (`--auth-mode resource-server`).
+
+Everything outside `bcc/` and `.forgejo/` is upstream's, but for three shims in `scripts/` and two fixes for a Forgejo that
+requires sign-in (`REQUIRE_SIGNIN_VIEW`): starting without a token (`pkg/forgejo/reachable.go`), and starting in
+resource-server mode (`checkForgejoVersion` in `operation/authmode.go`).
 
 ## Release
 

@@ -26,7 +26,7 @@ import (
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/pkg/forgejo"
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/pkg/log"
 
-	"github.com/lestrrat-go/jwx/v3/jwk"
+	"github.com/lestrrat-go/jwx/v4/jwk"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"go.uber.org/zap/zaptest/observer"
@@ -213,6 +213,9 @@ type fixture struct {
 	// rejectUser makes Forgejo answer /api/v1/user with 401, repeating the
 	// presented credential in the message as the real Forgejo does.
 	rejectUser atomic.Bool
+	// signInOnly makes Forgejo refuse requests without a credential, as it
+	// does with REQUIRE_SIGNIN_VIEW.
+	signInOnly atomic.Bool
 }
 
 func (f *fixture) requests() []string {
@@ -229,6 +232,10 @@ func newFixture(t *testing.T, forgejoVersion string, signingKey crypto.PrivateKe
 		f.mu.Lock()
 		f.forgejoRequests = append(f.forgejoRequests, r.URL.Path+" "+r.Header.Get("Authorization"))
 		f.mu.Unlock()
+		if f.signInOnly.Load() && r.Header.Get("Authorization") == "" {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
 		switch r.URL.Path {
 		case "/api/v1/version":
 			_ = json.NewEncoder(w).Encode(map[string]string{"version": forgejoVersion})
@@ -258,7 +265,7 @@ func newFixture(t *testing.T, forgejoVersion string, signingKey crypto.PrivateKe
 		case "/.well-known/openid-configuration":
 			_ = json.NewEncoder(w).Encode(map[string]string{"issuer": idp.URL + issuerSuffix, "jwks_uri": idp.URL + "/keys"})
 		case "/keys":
-			pub, _ := jwk.Import(providerKey.Public())
+			pub, _ := jwk.Import[jwk.Key](providerKey.Public())
 			_ = pub.Set(jwk.KeyIDKey, f.providerKid)
 			set := jwk.NewSet()
 			_ = set.AddKey(pub)
@@ -341,6 +348,22 @@ func TestPrepareResourceServerRefusesForgejoBefore16(t *testing.T) {
 	_, err := prepareResourceServer(context.Background())
 	if err == nil || !strings.Contains(err.Error(), "requires Forgejo 16.0 or newer") || !strings.Contains(err.Error(), "15.0.3") {
 		t.Fatalf("error = %v, want a refusal naming Forgejo 16.0 and the reported version", err)
+	}
+}
+
+// A Forgejo with REQUIRE_SIGNIN_VIEW doesn't tell its version at startup, when
+// there is no credential yet.
+func TestPrepareResourceServerStartsOnASignInOnlyForgejo(t *testing.T) {
+	withResourceServerConfig(t)
+	f := newFixture(t, "17.0.5", mustP256(t), "")
+	f.signInOnly.Store(true)
+	logs := captureLogs(t, zap.WarnLevel)
+
+	if _, err := prepareResourceServer(context.Background()); err != nil {
+		t.Fatalf("prepareResourceServer: %v", err)
+	}
+	if logs.FilterMessageSnippet("requires sign-in to read its version").Len() != 1 {
+		t.Fatalf("no warning about the unchecked version; logged: %v", logs.All())
 	}
 }
 

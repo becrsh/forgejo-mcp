@@ -14,7 +14,7 @@ import (
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/pkg/log"
 	"git.b4mad.industries/agentic-forges/forgejo-mcp/v3/pkg/to"
 
-	forgejo_sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v3"
+	forgejo_sdk "codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v4"
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
 )
@@ -842,34 +842,24 @@ func ListIssueCommentsFn(ctx context.Context, req mcp.CallToolRequest) (*mcp.Cal
 		limit = 20
 	}
 
-	opt := forgejo_sdk.ListIssueCommentOptions{
-		ListOptions: forgejo_sdk.ListOptions{
-			Page:     int(page),
-			PageSize: int(limit),
-		},
-	}
+	var sinceTime, beforeTime time.Time
+	var err error
 
 	// Set time filters if provided
 	if since != "" {
-		sinceTime, err := time.Parse(time.RFC3339, since)
+		sinceTime, err = time.Parse(time.RFC3339, since)
 		if err != nil {
 			return to.ErrorResult(fmt.Errorf("invalid since time format (expected RFC3339): %w", err))
 		}
-		opt.Since = sinceTime
 	}
 	if before != "" {
-		beforeTime, err := time.Parse(time.RFC3339, before)
+		beforeTime, err = time.Parse(time.RFC3339, before)
 		if err != nil {
 			return to.ErrorResult(fmt.Errorf("invalid before time format (expected RFC3339): %w", err))
 		}
-		opt.Before = beforeTime
 	}
 
-	client, err := forgejo.Client(ctx)
-	if err != nil {
-		return to.ErrorResult(err)
-	}
-	comments, _, err := client.ListIssueComments(owner, repo, int64(index), opt)
+	comments, _, err := forgejo.ListIssueComments(ctx, owner, repo, int64(index), int(page), int(limit), sinceTime, beforeTime)
 	if err != nil {
 		return to.ErrorResult(fmt.Errorf("list issue comments err: %w", err))
 	}
