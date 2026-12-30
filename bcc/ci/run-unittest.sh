@@ -12,5 +12,6 @@ rm -rf reports && mkdir -p reports
 go mod verify
 go vet ./...
 # gotestsum writes go test's results as JUnit; through the Go module proxy, so the checksum database verifies it
-go run gotest.tools/gotestsum@v1.13.0 --format testname --junitfile reports/unit.xml \
+# Without GITHUB_ACTIONS: with it, gotestsum also prints the output of every test that passes, 500,000 lines here
+env -u GITHUB_ACTIONS go run gotest.tools/gotestsum@v1.13.0 --format testname --junitfile reports/unit.xml \
   --junitfile-testsuite-name relative -- -short ./...
